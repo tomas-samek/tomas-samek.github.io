@@ -1,6 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { projectPath } from '../lib/readme';
+import { loadProjects } from '../lib/load-projects';
+import { projectHref } from '../lib/readme';
+
+const { curated } = await loadProjects();
+const href = (repo: string) => {
+  const project = curated.find((p) => p.name === repo);
+  if (!project) throw new Error(`about.astro links to ${repo}, which is not curated in src/data/projects.ts.`);
+  return projectHref(project);
+};
 ---
 <Base title="About" description="About Tomáš Samek: independent builder, Java and Rust, based in Prague.">
   <article class="post">
@@ -9,11 +17,11 @@ import { projectPath } from '../lib/readme';
     <p class="post-summary">I build whatever I find interesting, and push it until it can't go any faster.</p>
     <div class="prose">
       <p>
-        Right now that means a compile-time orchestrator for Java (<a href={projectPath('tiko-di')}>tiko-di</a>),
-        a GPU renderer that delivers light instead of tracing it (<a href={projectPath('causal-cone-engine')}>causal-cone-engine</a>),
-        a benchmark of how well AI coding agents actually build software (<a href={projectPath('llm-framework-benchmark')}>llm-framework-benchmark</a>),
-        and a toy physics visualization running in the browser (<a href={projectPath('tdm-demo')}>tdm-demo</a>).
-        Earlier this year: a memory server for AI agents that would rather say "I don't know" than guess (<a href={projectPath('trie-memory')}>trie-memory</a>).
+        Right now that means a compile-time orchestrator for Java (<a href={href('tiko-di')}>tiko-di</a>),
+        a GPU renderer that delivers light instead of tracing it (<a href={href('causal-cone-engine')}>causal-cone-engine</a>),
+        a benchmark of how well AI coding agents actually build software (<a href={href('llm-framework-benchmark')}>llm-framework-benchmark</a>),
+        and a toy physics visualization running in the browser (<a href={href('tdm-demo')}>tdm-demo</a>).
+        Earlier this year: a memory server for AI agents that would rather say "I don't know" than guess (<a href={href('trie-memory')}>trie-memory</a>).
       </p>
       <p>
         My strongest zone is the middle of the stack: real-time search and indexing, pluggable persistence,

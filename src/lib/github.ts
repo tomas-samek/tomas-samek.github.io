@@ -33,12 +33,18 @@ export interface FeaturedConfig {
   visual?: Visual;
   /** Overrides GitHub's language, e.g. for a repo that only holds a build output. */
   language?: string;
+  /**
+   * false: the project has a home of its own (its GitHub homepage, else the repo), so the card links there and
+   * /projects/<repo>/ only redirects to it. Otherwise the site renders a page for it from the README.
+   */
+  page?: false;
 }
 
 export interface FeaturedProject extends Project {
   blurb: string;
   keyResult?: string;
   visual?: Visual;
+  page?: false;
 }
 
 export interface ProjectGroup {
@@ -96,6 +102,7 @@ export function mergeFeatured(repos: readonly GhRepo[], featured: readonly Featu
     blurb: f.blurb,
     keyResult: f.keyResult,
     visual: f.visual,
+    ...(f.page === false && { page: false as const }),
   }));
 }
 
@@ -125,6 +132,20 @@ export function groupRest(
       title,
       projects: buckets.get(title)!.sort((a, b) => b.pushedAt.localeCompare(a.pushedAt)),
     }));
+}
+
+/**
+ * Curated sections first, in their order. An auto-discovered group with the same title as a curated section
+ * (case-insensitive) joins the end of it; the other auto-discovered groups follow, in their own order.
+ */
+export function mergeSections(curated: readonly ProjectGroup[], auto: readonly ProjectGroup[]): ProjectGroup[] {
+  const autoByTitle = new Map(auto.map((g) => [key(g.title), g]));
+  const merged = curated.map((g) => ({
+    title: g.title,
+    projects: [...g.projects, ...(autoByTitle.get(key(g.title))?.projects ?? [])],
+  }));
+  const taken = new Set(curated.map((g) => key(g.title)));
+  return [...merged, ...auto.filter((g) => !taken.has(key(g.title)))].filter((g) => g.projects.length > 0);
 }
 
 const PER_PAGE = 100;

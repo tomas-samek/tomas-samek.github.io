@@ -5,10 +5,11 @@ import ProjectMark from '../../components/ProjectMark.astro';
 import { FALLBACK_VISUAL, hueStyle } from '../../data/marks';
 import type { FeaturedProject } from '../../lib/github';
 import { loadProjects } from '../../lib/load-projects';
+import { ownHome } from '../../lib/readme';
 
 export async function getStaticPaths() {
-  const { featured } = await loadProjects();
-  return featured.map((project) => ({ params: { repo: project.name }, props: { project } }));
+  const { curated } = await loadProjects();
+  return curated.map((project) => ({ params: { repo: project.name }, props: { project } }));
 }
 
 interface Props {
@@ -19,11 +20,27 @@ interface Props {
 const MIN_STARS_SHOWN = 10;
 
 const { project } = Astro.props;
+// A project with a home of its own keeps this URL (it was linked before) as a redirect there.
+const redirectTo = project.page === false ? ownHome(project) : undefined;
 const { mark, hue } = project.visual ?? FALLBACK_VISUAL;
 const tagline = project.visual?.tagline;
 const readme = await getEntry('readmes', project.name);
 const Readme = readme ? (await render(readme)).Content : undefined;
 ---
+{redirectTo ? (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <title>{project.name} · Tomáš Samek</title>
+      <meta http-equiv="refresh" content={`0; url=${redirectTo}`} />
+      <link rel="canonical" href={redirectTo} />
+      <meta name="robots" content="noindex" />
+    </head>
+    <body>
+      <p>{project.name} lives at <a href={redirectTo}>{redirectTo}</a>.</p>
+    </body>
+  </html>
+) : (
 <Base title={project.name} description={project.blurb}>
   <article class="project-page hued" style={hueStyle(hue)}>
     <p class="crumb"><a href="/projects/">← All projects</a></p>
@@ -55,3 +72,4 @@ const Readme = readme ? (await render(readme)).Content : undefined;
     )}
   </article>
 </Base>
+)}

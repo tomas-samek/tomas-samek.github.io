@@ -3,8 +3,8 @@
  * README banners (src/lib/banner.ts → /banners/<theme>/<repo>.svg).
  */
 
-export type MarkName = 'graph' | 'cone' | 'bars' | 'trie' | 'nucleus' | 'repo';
-export type Hue = 'teal' | 'amber' | 'violet' | 'rose' | 'emerald' | 'slate';
+export type MarkName = 'graph' | 'starter' | 'cone' | 'bars' | 'trie' | 'nucleus' | 'repo';
+export type Hue = 'teal' | 'indigo' | 'amber' | 'violet' | 'rose' | 'emerald' | 'slate';
 export type Theme = 'light' | 'dark';
 
 export interface Visual {
@@ -22,6 +22,13 @@ export const MARKS: Record<MarkName, string> = {
     '<circle cx="20" cy="20" r="5" fill="currentColor"/>' +
     '<circle cx="9" cy="10" r="3.5"/><circle cx="9" cy="30" r="3.5"/>' +
     '<circle cx="31" cy="11" r="3.5"/><circle cx="31" cy="29" r="3.5"/>',
+  // Starter: Tiko's graph as a template. One dependency is wired; the other slots are dotted, a + for you to fill in.
+  starter:
+    '<path d="M20 20 9 10"/>' +
+    '<path d="M20 20 11.5 27.5M20 20 28.5 13M20 20 28.5 27" stroke-dasharray="0 3.6"/>' +
+    '<circle cx="20" cy="20" r="5" fill="currentColor"/>' +
+    '<circle cx="9" cy="10" r="3.5"/>' +
+    '<path d="M9 26.5v7M5.5 30h7M31 7.5v7M27.5 11h7M31 25.5v7M27.5 29h7"/>',
   // Light cone: wavefronts travelling from a source to a receptor plane.
   cone:
     '<path d="M6 20 34 7M6 20 34 33"/>' +
@@ -57,6 +64,7 @@ export const MARKS: Record<MarkName, string> = {
 /** ink: mark, pill and accent colour; tint: strip/banner background. Both themes meet WCAG AA (see test/marks.test.ts). */
 export const HUES: Record<Hue, Record<Theme, { ink: string; tint: string }>> = {
   teal: { light: { ink: '#0e7490', tint: '#ecfeff' }, dark: { ink: '#22b8cf', tint: '#082f3a' } },
+  indigo: { light: { ink: '#4338ca', tint: '#eef2ff' }, dark: { ink: '#818cf8', tint: '#1e1b4b' } },
   amber: { light: { ink: '#b45309', tint: '#fffbeb' }, dark: { ink: '#f59e0b', tint: '#2f1a06' } },
   violet: { light: { ink: '#6d28d9', tint: '#f5f3ff' }, dark: { ink: '#a78bfa', tint: '#1e1440' } },
   rose: { light: { ink: '#be123c', tint: '#fff1f2' }, dark: { ink: '#fb7185', tint: '#33101a' } },

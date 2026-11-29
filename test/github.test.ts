@@ -4,6 +4,7 @@ import {
   filterRepos,
   groupRest,
   mergeFeatured,
+  mergeSections,
   toProject,
   OTHER_GROUP,
   type GhRepo,
@@ -176,6 +177,34 @@ describe('groupRest', () => {
     );
     expect(out.map((g) => g.title)).toEqual([OTHER_GROUP]);
     expect(out[0]?.projects.map((p) => p.name).sort()).toEqual(['tagged', 'untagged']);
+  });
+});
+
+describe('mergeSections', () => {
+  const p = (name: string) => toProject(repo({ name }));
+
+  it('puts curated sections first and appends a same-titled auto group to its section (case-insensitive)', () => {
+    const out = mergeSections(
+      [{ title: 'Experiments', projects: [p('curated-a'), p('curated-b')] }],
+      [
+        { title: 'experiments', projects: [p('tagged')] },
+        { title: OTHER_GROUP, projects: [p('misc')] },
+      ],
+    );
+    expect(out.map((g) => g.title)).toEqual(['Experiments', OTHER_GROUP]);
+    expect(out[0]?.projects.map((x) => x.name)).toEqual(['curated-a', 'curated-b', 'tagged']);
+    expect(out[1]?.projects.map((x) => x.name)).toEqual(['misc']);
+  });
+
+  it('keeps auto groups with no curated twin in their order, and drops empty sections', () => {
+    const out = mergeSections(
+      [{ title: 'Empty', projects: [] }],
+      [
+        { title: 'Tools', projects: [p('t')] },
+        { title: OTHER_GROUP, projects: [p('o')] },
+      ],
+    );
+    expect(out.map((g) => g.title)).toEqual(['Tools', OTHER_GROUP]);
   });
 });
 

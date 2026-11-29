@@ -1,7 +1,7 @@
 ---
 import { FALLBACK_VISUAL, hueStyle } from '../data/marks';
 import type { FeaturedProject, Project } from '../lib/github';
-import { projectPath } from '../lib/readme';
+import { projectHref } from '../lib/readme';
 import ProjectMark from './ProjectMark.astro';
 
 interface Props {
@@ -17,8 +17,8 @@ const isFeatured = 'blurb' in project;
 const blurb = isFeatured ? project.blurb : project.description;
 const keyResult = isFeatured ? project.keyResult : undefined;
 const { mark, hue } = ('visual' in project && project.visual) || FALLBACK_VISUAL;
-// Featured projects have their own page; the rest only have the repo.
-const titleHref = isFeatured ? projectPath(project.name) : project.url;
+// Curated projects link to their page here, or to their own home; the rest only have the repo.
+const titleHref = isFeatured ? projectHref(project) : project.url;
 ---
 <article class="project-card hued" style={hueStyle(hue)}>
   <header class={`strip tex-${mark}`}>

@@ -1,7 +1,13 @@
-import { SITE_ROOT } from './github';
+import { SITE_ROOT, type FeaturedProject } from './github';
 
-/** Site path of a featured project's own page. Cards and getStaticPaths both use this, so they can't drift. */
+/** Site path of a curated project's own page. Cards and getStaticPaths both use this, so they can't drift. */
 export const projectPath = (repo: string) => `/projects/${repo}/`;
+
+/** Where a project's own home is when it has no page here (`page: false`): its website, else the repo. */
+export const ownHome = (p: FeaturedProject) => p.homepage ?? p.url;
+
+/** Where a link to a curated project goes: its page here, or its own home. */
+export const projectHref = (p: FeaturedProject) => (p.page === false ? ownHome(p) : projectPath(p.name));
 
 /**
  * The project page already shows the banner and the name, so drop the README's leading
