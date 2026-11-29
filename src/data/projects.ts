@@ -8,7 +8,7 @@ export const featured: readonly (FeaturedConfig & { visual: Visual })[] = [
     blurb:
       'A compile-time orchestrator for Java 21+. An annotation processor validates and generates all the wiring: no reflection, no classpath scanning. DI and an event bus ship in the core; HTTP, databases and caches plug in directly via @Produces.',
     keyResult: 'On Maven Central · Java 21–27',
-    visual: { mark: 'graph', hue: 'teal', tagline: 'Compile-time orchestrator for Java 21+' },
+    visual: { mark: 'graph', hue: 'teal', tagline: 'Compile-time orchestrator for Java and Kotlin' },
   },
   {
     repo: 'causal-cone-engine',
