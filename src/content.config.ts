@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { featured } from './data/projects';
+import { curated } from './data/projects';
 import { absolutiseReadmeUrls, fetchReadme, stripReadmeHeader, stripSiteLinks } from './lib/readme';
 
 const OWNER = 'tomas-samek';
@@ -17,13 +17,13 @@ const posts = defineCollection({
   }),
 });
 
-/** Each featured repo's README, rendered at build time for its /projects/<repo>/ page. Id = repo name. */
+/** The README of each curated repo with a page here, rendered at build time for /projects/<repo>/. Id = repo name. */
 const readmes = defineCollection({
   loader: {
     name: 'github-readmes',
     async load({ store, renderMarkdown, logger }) {
       store.clear();
-      for (const { repo } of featured) {
+      for (const { repo } of curated.filter((c) => c.page !== false)) {
         const md = await fetchReadme(OWNER, repo, process.env.GITHUB_TOKEN);
         if (md === null) {
           logger.warn(`${repo} has no README; its project page shows the summary only.`);

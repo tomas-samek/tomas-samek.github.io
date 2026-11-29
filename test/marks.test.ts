@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { featured } from '../src/data/projects';
+import { curated } from '../src/data/projects';
 import { HUES, MARKS, FALLBACK_VISUAL, type Hue } from '../src/data/marks';
 
 /** WCAG relative luminance contrast ratio between two #rrggbb colours. */
@@ -16,18 +16,18 @@ function contrast(a: string, b: string): number {
 
 const NAME_TEXT = { light: '#13263a', dark: '#e3ecf4' } as const;
 
-describe('featured project visuals', () => {
-  it('every featured repo has a known mark, a known hue and a tagline', () => {
-    for (const f of featured) {
+describe('curated project visuals', () => {
+  it('every curated repo has a known mark, a known hue and a tagline', () => {
+    for (const f of curated) {
       expect(Object.keys(MARKS), f.repo).toContain(f.visual.mark);
       expect(Object.keys(HUES), f.repo).toContain(f.visual.hue);
       expect(f.visual.tagline.trim(), f.repo).not.toBe('');
     }
   });
 
-  it('gives each featured repo its own hue and its own mark', () => {
-    expect(new Set(featured.map((f) => f.visual.hue)).size).toBe(featured.length);
-    expect(new Set(featured.map((f) => f.visual.mark)).size).toBe(featured.length);
+  it('gives each curated repo its own hue and its own mark', () => {
+    expect(new Set(curated.map((f) => f.visual.hue)).size).toBe(curated.length);
+    expect(new Set(curated.map((f) => f.visual.mark)).size).toBe(curated.length);
   });
 
   it('falls back to a neutral visual for auto-discovered repos', () => {

@@ -1,9 +1,34 @@
 import { describe, it, expect } from 'vitest';
-import { absolutiseReadmeUrls, fetchReadme, projectPath, stripReadmeHeader, stripSiteLinks } from '../src/lib/readme';
+import type { FeaturedProject } from '../src/lib/github';
+import { absolutiseReadmeUrls, fetchReadme, projectHref, projectPath, stripReadmeHeader, stripSiteLinks } from '../src/lib/readme';
 
 describe('projectPath', () => {
   it('is /projects/<repo>/ with the trailing slash the site config requires', () => {
     expect(projectPath('tiko-di')).toBe('/projects/tiko-di/');
+  });
+});
+
+describe('projectHref', () => {
+  const project = (over: Partial<FeaturedProject>): FeaturedProject => ({
+    name: 'x',
+    url: 'https://github.com/tomas-samek/x',
+    description: null,
+    homepage: null,
+    language: null,
+    stars: 0,
+    topics: [],
+    pushedAt: '2026-01-01T00:00:00Z',
+    blurb: 'b',
+    ...over,
+  });
+
+  it('is the page here by default, even when the repo has a website', () => {
+    expect(projectHref(project({ homepage: 'https://tomas-samek.github.io/x/' }))).toBe('/projects/x/');
+  });
+
+  it('is the website, else the repo, for a project with a home of its own', () => {
+    expect(projectHref(project({ page: false, homepage: 'https://tomas-samek.github.io/x/' }))).toBe('https://tomas-samek.github.io/x/');
+    expect(projectHref(project({ page: false }))).toBe('https://github.com/tomas-samek/x');
   });
 });
 

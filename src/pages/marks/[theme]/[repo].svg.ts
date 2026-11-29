@@ -6,10 +6,10 @@ import { loadProjects } from '../../../lib/load-projects';
 
 type Props = { project: FeaturedProject & { visual: Visual }; theme: Theme };
 
-/** Small mark tiles for READMEs: /marks/<light|dark>/<repo>.svg for every featured project. */
+/** Small mark tiles for READMEs: /marks/<light|dark>/<repo>.svg for every curated project. */
 export async function getStaticPaths() {
-  const { featured } = await loadProjects();
-  return featured.flatMap((project) =>
+  const { curated } = await loadProjects();
+  return curated.flatMap((project) =>
     (['light', 'dark'] as const).map((theme) => ({ params: { theme, repo: project.name }, props: { project, theme } })),
   );
 }

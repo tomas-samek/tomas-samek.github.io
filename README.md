@@ -55,23 +55,31 @@ Markdown body.
 
 Edit `src/data/projects.ts`:
 
-- **`featured`**: repos shown on the home page and at the top of `/projects/`, **in array order**, each with
-  a hand-written `blurb`, an optional `keyResult` line, and a `visual` (`mark`, `hue`, banner `tagline`; see
-  [Project marks and banners](#project-marks-and-banners)). The build **fails** if a featured repo is missing,
-  renamed, archived, forked or made private, and the error names it. Fix the config rather than letting
-  a project silently drop off the landing page.
+- **`featured`**: repos shown on the home page and at the top of `/projects/`, **in array order**: Tiko and
+  what grows around it. Each has a hand-written `blurb`, an optional `keyResult` line, and a `visual` (`mark`,
+  `hue`, banner `tagline`; see [Project marks and banners](#project-marks-and-banners)).
+- **`sections`**: further curated sections on `/projects/`, after Featured (now one, "Experiments"), with
+  entries of the same shape.
 - **`exclude`**: repos that are never shown (the profile README repo and this repo).
 - **`groups`**: topic → section title for every other public repo. The first topic in config order wins;
-  repos with no matching topic go under "Other". New public repos appear on `/projects/` after the next build.
+  repos with no matching topic go under "Other". A title that matches a curated section adds the repo to the
+  end of it. New public repos appear on `/projects/` after the next build.
 
-Every featured project also gets its own page at `/projects/<repo>/`: the mark and tagline as a hero, the blurb,
-key result and links, then the repo's README, fetched and rendered at build time (the `readmes` content
-collection in `src/content.config.ts`, helpers in `src/lib/readme.ts`). The README's leading banner and `#
-Title` are dropped since the page shows both, as is any line linking back to this site's root. Relative links
-and images are pointed at the repo on GitHub. On the cards, the project name links to that page and the footer's
-`repo →` links to the repository. Non-featured repos have no page, so their name links to the repository too.
+The build **fails** if a curated repo (featured or in a section) is missing, renamed, archived, forked or made
+private, and the error names it. Fix the config rather than letting a project silently drop off the site.
 
-Live data (description, language, stars, homepage, topics) comes from GitHub. A featured entry can set
+**One home per project.** A curated project gets a page at `/projects/<repo>/`: the mark and tagline as a
+hero, the blurb, key result and links, then the repo's README, fetched and rendered at build time (the
+`readmes` content collection in `src/content.config.ts`, helpers in `src/lib/readme.ts`). The README's leading
+banner and `# Title` are dropped since the page shows both, as is any line linking back to this site's root.
+Relative links and images are pointed at the repo on GitHub. An entry with **`page: false`** has a home of its
+own instead: its GitHub homepage, else the repo. Its card links there, and `/projects/<repo>/` is only a
+redirect to it. Tiko uses this: its product site at `/tiko-di/` (deployed from the tiko-di repo) holds the
+Java | Kotlin getting started, and the starter is a template repo. A copy of either here would drift from the
+original. On the cards, the project name links to the project's home and the footer's `repo →` to the
+repository. Auto-discovered repos have no page, so their name links to the repository too.
+
+Live data (description, language, stars, homepage, topics) comes from GitHub. A curated entry can set
 `language` when GitHub reports none or the wrong one (tdm-demo holds only its WebAssembly build). Star counts
 below 10 are not shown. A repo homepage pointing at
 this site's root is hidden, so cards don't show a "site →" link back to the portfolio itself. Only absolute
@@ -79,11 +87,12 @@ this site's root is hidden, so cards don't show a "site →" link back to the po
 
 ### Project marks and banners
 
-Each featured project has a mark (a small line drawing) and a hue, defined once in `src/data/marks.ts`:
+Each curated project has a mark (a small line drawing) and a hue, defined once in `src/data/marks.ts`:
 
 | Repo | Mark | Hue |
 |---|---|---|
 | tiko-di | `graph`: a hub wired to its dependencies | teal |
+| tiko-kotlin-starter | `starter`: a seed node, a solid edge, dotted edges to `+` slots | indigo |
 | causal-cone-engine | `cone`: wavefronts reaching a receptor plane | amber |
 | llm-framework-benchmark | `bars`: a full bar that passes, an empty one that fails | violet |
 | trie-memory | `trie`: a trie with one dashed "Unknown" node | rose |
@@ -91,9 +100,9 @@ Each featured project has a mark (a small line drawing) and a hue, defined once 
 
 Cards show the mark large and faded in a tinted, textured header strip. Auto-discovered repos get the
 neutral `repo` mark on `slate`. Every hue meets WCAG AA contrast in both themes (`test/marks.test.ts`);
-featured projects must use distinct marks and hues.
+curated projects must use distinct marks and hues.
 
-The build also writes a README banner per featured project and theme (`src/lib/banner.ts`), served at
+The build also writes a README banner per curated project and theme (`src/lib/banner.ts`), served at
 `https://tomas-samek.github.io/banners/<light|dark>/<repo>.svg`. Each project README embeds them with:
 
 ```html
@@ -141,7 +150,7 @@ chrome --headless=new --hide-scrollbars --window-size=1200,630 \
 ```
 src/
   content/posts/        posts (Markdown content collection; schema in src/content.config.ts)
-  data/projects.ts      featured / exclude / groups
+  data/projects.ts      featured / sections / exclude / groups
   lib/github.ts         GitHub API fetch + pure filter/merge/group functions (unit-tested)
   lib/load-projects.ts  one API round-trip per build, shared by all pages
   lib/readme.ts         README fetch, header strip, relative-URL rewrite (unit-tested)

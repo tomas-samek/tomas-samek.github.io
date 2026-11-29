@@ -22,6 +22,8 @@ function texture(mark: MarkName, ink: string): string {
   switch (mark) {
     case 'graph':
       return `<defs><pattern id="t" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2.5" fill="${ink}" fill-opacity=".2"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#t)"/>`;
+    case 'starter':
+      return `<defs><pattern id="t" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 .75h24M.75 0v24" stroke="${ink}" stroke-opacity=".14" stroke-width="1.5"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#t)"/>`;
     case 'cone': {
       const rings = Array.from({ length: 46 }, (_, i) => `<circle cx="0" cy="${H / 2}" r="${36 + i * 30}"/>`).join('');
       return `<g fill="none" stroke="${ink}" stroke-opacity=".16" stroke-width="2.5">${rings}</g>`;
