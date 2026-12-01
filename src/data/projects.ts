@@ -42,7 +42,7 @@ export const sections: readonly SectionConfig[] = [
         repo: 'llm-framework-benchmark',
         blurb:
           'Can an AI coding agent build the same framework-neutral spec on different stacks? An external black-box oracle grades every run, so the only variable is the framework, and the agent.',
-        keyResult: 'Spring Boot 3.3.5 passes; 4.0.6 fails 19 of 20 one-shot runs · with a test loop, 12/12 recover',
+        keyResult: 'Spring Boot 4 failed 19 of 20 one-shot runs in July · current frontier models pass nearly every run · a fast model still hits the same missing bean',
         visual: { mark: 'bars', hue: 'violet', tagline: 'Same spec, different stacks, graded by an external oracle' },
       },
       {
